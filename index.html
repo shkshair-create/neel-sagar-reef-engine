@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Neel Sagar Reef Engine</title>
+  <meta name="description" content="Local-first cinematic underwater reef motion studio. Invented geography, no account, no uploads.">
+  <meta name="theme-color" content="#03213d">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Neel Sagar Reef Engine</h1>
+      <p class="tag">Make underwater reef videos in your browser. Invented geography, illustrative numbers.</p>
+    </div>
+    <div class="top-actions">
+      <label class="inline">Size
+        <select id="aspect">
+          <option value="16:9">16:9 desktop</option>
+          <option value="9:16">9:16 reels</option>
+          <option value="1:1">1:1 square</option>
+          <option value="4:5">4:5 feed</option>
+        </select>
+      </label>
+      <button id="btn-undo" type="button" disabled>Undo</button>
+      <button id="btn-redo" type="button" disabled>Redo</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel scenes-panel" aria-labelledby="h-scenes">
+      <h2 id="h-scenes">Scenes</h2>
+      <p class="hint" id="journey-note"></p>
+      <ol id="scene-list" class="scene-list"></ol>
+      <div class="row">
+        <button id="btn-scene-add" type="button">Add scene</button>
+        <button id="btn-scene-dup" type="button">Duplicate</button>
+      </div>
+      <div class="row">
+        <button id="btn-scene-up" type="button">Move up</button>
+        <button id="btn-scene-down" type="button">Move down</button>
+        <button id="btn-scene-del" type="button" class="danger">Delete</button>
+      </div>
+
+      <h3>Templates</h3>
+      <label class="stack">Pick a starter
+        <select id="template"></select>
+      </label>
+      <p class="hint" id="template-note"></p>
+      <div class="row">
+        <button id="btn-template-add" type="button">Add as new scene</button>
+        <button id="btn-template-replace" type="button">Replace this scene</button>
+      </div>
+      <button id="btn-journey" type="button" class="wide">Load full journey (5 scenes)</button>
+    </section>
+
+    <section class="stage" aria-labelledby="h-preview">
+      <h2 id="h-preview">Preview</h2>
+      <div class="canvas-wrap">
+        <canvas id="preview" role="img" aria-label="Reef preview. Click to add pins, route points or glow zones, depending on the mode."></canvas>
+      </div>
+      <div class="transport">
+        <button id="btn-play" type="button">Play</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline position">
+        <span id="time-label" class="mono">0.0 / 0.0 s</span>
+      </div>
+      <div class="row">
+        <label class="inline">Canvas click adds
+          <select id="click-mode">
+            <option value="pin">Pin</option>
+            <option value="route">Route point</option>
+            <option value="zone">Glow zone</option>
+            <option value="none">Nothing (just look)</option>
+          </select>
+        </label>
+        <button id="btn-route-clear" type="button">Clear route</button>
+        <button id="btn-pins-clear" type="button">Clear pins and zones</button>
+      </div>
+      <p class="hint" id="counts"></p>
+    </section>
+
+    <section class="panel props-panel" aria-labelledby="h-props">
+      <h2 id="h-props">Scene settings</h2>
+
+      <fieldset>
+        <legend>Basics</legend>
+        <label class="stack">Name <input type="text" data-path="name" data-type="text" maxlength="60"></label>
+        <label class="stack">Length (seconds, 1 to 60) <input type="number" min="1" max="60" step="0.5" data-path="duration" data-type="num"></label>
+        <label class="stack">Atmosphere
+          <select data-path="atmosphere" data-type="text">
+            <option value="day">Day</option><option value="dusk">Dusk</option><option value="night">Night</option>
+          </select>
+        </label>
+        <label class="stack">World
+          <select data-path="palette" data-type="text">
+            <option value="reef">Reef</option><option value="jungle">Mangrove and jungle</option>
+          </select>
+        </label>
+        <label class="stack">Map seed (0 to 99999) <input type="number" min="0" max="99999" data-path="seed" data-type="num"></label>
+        <label class="stack">Islands (1 to 8) <input type="number" min="1" max="8" data-path="islands" data-type="num"></label>
+        <label class="check"><input type="checkbox" data-path="surface" data-type="bool"> Show the water surface and sky</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Depth and camera</legend>
+        <label class="stack">Depth from (m) <input type="number" min="0" max="60" data-path="depth.from" data-type="num"></label>
+        <label class="stack">Depth to (m) <input type="number" min="0" max="60" data-path="depth.to" data-type="num"></label>
+        <label class="check"><input type="checkbox" data-path="depth.meter" data-type="bool"> Show depth meter</label>
+        <label class="stack">Camera start zoom (1 to 6) <input type="number" min="1" max="6" step="0.1" data-path="camera.start.zoom" data-type="num"></label>
+        <label class="stack">Camera start X (0 to 1) <input type="number" min="0" max="1" step="0.01" data-path="camera.start.x" data-type="num"></label>
+        <label class="stack">Camera start Y (0 to 1) <input type="number" min="0" max="1" step="0.01" data-path="camera.start.y" data-type="num"></label>
+        <label class="stack">Camera end zoom (1 to 6) <input type="number" min="1" max="6" step="0.1" data-path="camera.end.zoom" data-type="num"></label>
+        <label class="stack">Camera end X (0 to 1) <input type="number" min="0" max="1" step="0.01" data-path="camera.end.x" data-type="num"></label>
+        <label class="stack">Camera end Y (0 to 1) <input type="number" min="0" max="1" step="0.01" data-path="camera.end.y" data-type="num"></label>
+        <label class="stack">Camera motion
+          <select data-path="camera.easing" data-type="text">
+            <option value="smooth">Smooth (cinematic)</option><option value="linear">Linear</option><option value="out">Ease out</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Light and particles</legend>
+        <label class="stack">Caustic light rays (0 to 1) <input type="number" min="0" max="1" step="0.05" data-path="rays" data-type="num"></label>
+        <label class="stack">Bubbles (0 to 60) <input type="number" min="0" max="60" data-path="particles.bubbles" data-type="num"></label>
+        <label class="stack">Plankton (0 to 120) <input type="number" min="0" max="120" data-path="particles.plankton" data-type="num"></label>
+        <p class="hint">Total on-screen particles are capped at 180. Plankton gives way first.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Route</legend>
+        <label class="stack">Style
+          <select data-path="route.style" data-type="text">
+            <option value="solid">Solid</option><option value="dashed">Dashed</option><option value="glowing">Glowing</option><option value="animated">Animated</option>
+          </select>
+        </label>
+        <label class="stack">Starts at (s) <input type="number" min="0" max="120" step="0.1" data-path="route.start" data-type="num"></label>
+        <label class="stack">Drawing takes (s) <input type="number" min="0.2" max="120" step="0.1" data-path="route.dur" data-type="num"></label>
+        <p class="hint" id="route-count">No route points yet. Set the mode above to Route point and tap the canvas.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Title card</legend>
+        <label class="stack">Title <input type="text" data-path="title.text" data-type="text" maxlength="80"></label>
+        <label class="stack">Subtitle <input type="text" data-path="title.sub" data-type="text" maxlength="80"></label>
+        <label class="stack">Shows at (s) <input type="number" min="0" max="120" step="0.1" data-path="title.start" data-type="num"></label>
+        <label class="stack">Stays for (s) <input type="number" min="0.2" max="120" step="0.1" data-path="title.dur" data-type="num"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Mangrove and jungle change</legend>
+        <label class="check"><input type="checkbox" id="transition-on"> Fade this scene into the jungle world</label>
+        <label class="stack">Fade starts at (s) <input type="number" min="0" max="120" step="0.1" data-path="transition.start" data-type="num" data-only="transition"></label>
+        <label class="stack">Fade takes (s) <input type="number" min="0.2" max="120" step="0.1" data-path="transition.dur" data-type="num" data-only="transition"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Plates (labels)</legend>
+        <div id="plates-list"></div>
+        <button id="btn-plate-add" type="button">Add label</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Marine life</legend>
+        <div id="life-list"></div>
+        <div class="row">
+          <select id="life-kind" aria-label="Kind">
+            <option value="turtle">Turtle</option><option value="school">Fish school</option><option value="manta">Manta</option>
+          </select>
+          <button id="btn-life-add" type="button">Add</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Illustrative numbers panel</legend>
+        <label class="check"><input type="checkbox" data-path="hud.show" data-type="bool"> Show numbers panel</label>
+        <div id="hud-list"></div>
+        <button id="btn-hud-add" type="button">Add number row</button>
+        <p class="hint">Tide, temperature and current are made-up animated numbers for looks. They are not measurements.</p>
+      </fieldset>
+    </section>
+  </main>
+
+  <section class="panel export-panel" aria-labelledby="h-export">
+    <h2 id="h-export">Export and save</h2>
+    <div class="row">
+      <label class="inline">Quality
+        <select id="quality">
+          <option value="high">High</option>
+          <option value="low">Smaller file</option>
+        </select>
+      </label>
+      <button id="btn-export" type="button" class="primary">Make MP4</button>
+      <button id="btn-cancel-export" type="button" hidden>Stop</button>
+    </div>
+    <progress id="export-progress" max="1" value="0" hidden></progress>
+    <p id="export-status" class="status" role="status" aria-live="polite"></p>
+    <ul id="export-notes" class="hint"></ul>
+    <p id="download-area"></p>
+
+    <div class="row">
+      <button id="btn-json-download" type="button">Download scene JSON</button>
+      <label class="file-btn">Import JSON file
+        <input id="file-import" type="file" accept="application/json,.json">
+      </label>
+    </div>
+    <details>
+      <summary>Paste JSON instead</summary>
+      <textarea id="json-text" rows="6" spellcheck="false" aria-label="Scene JSON"></textarea>
+      <button id="btn-json-import" type="button">Import pasted JSON</button>
+    </details>
+    <p id="msg" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer class="foot">
+    <p>Everything runs in your browser. No account, no uploads, no AI. Geography is invented and procedural, not a real coastline.</p>
+    <p><a href="README.md">README</a> - how it works, what is tested, what is not.</p>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/mp4.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
